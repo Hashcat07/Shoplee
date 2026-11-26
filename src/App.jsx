@@ -1,6 +1,7 @@
 import { Outlet } from "react-router"
 import Navbar from "./components/Navbar"
 import { useState } from "react"
+import './App.css'
 
 const App=()=>{
 
@@ -25,10 +26,32 @@ const App=()=>{
     setCartItems(newItems)
   }
 
+  function increment(productId) {
+    const newItems = cartItems.map(prod => {
+        if (prod.id === productId) {
+            return { ...prod, quantity: prod.quantity + 1 }
+        }
+        return prod
+    })
+
+    setCartItems(newItems)
+}
+
+function decrement(productId) {
+    const newItems = cartItems.map(prod => {
+        if (prod.id === productId) {
+            return { ...prod, quantity: Math.max(1, prod.quantity - 1) }
+        }
+        return prod
+    })
+
+    setCartItems(newItems)
+}
+
     return (
       <>
         <Navbar/>
-        <Outlet context={{addItems,removeItems}}/>
+        <Outlet context={{cartItems,addItems,removeItems,increment,decrement}}/>
       </>
     )
 }
