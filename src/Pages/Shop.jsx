@@ -1,60 +1,102 @@
-
 import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router";
 
 const Shop = () => {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState();
+  const { addItems } = useOutletContext();
+  const [quantity, setQuantity] = useState({});
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch("https://fakestoreapi.com/products");
 
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState();
+        if (!response.ok) {
+          throw new Error(response.status);
+        }
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch('https://fakestoreapi.com/products');
+        const data = await response.json();
+        setProducts(data);
+        console.log(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-                if (!response.ok) {
-                    throw new Error(response.status);
-                }
+    fetchData();
+  }, []);
 
-                const data = await response.json();
-                setProducts(data);
-                console.log(data)
-            }
-            catch (err) {
-                setError(err.message);
-            }
-            finally {
-                setLoading(false);
-            }
-        };
+  function handleChange(id, value) {
+    setQuantity((prev) => ({
+      ...prev,
+      [id]: value === "" ? "" : Math.max(1, Number(value)),
+    }));
+  }
 
-        fetchData();
+  function increment(prodId) {
+    setQuantity((prev) => ({ ...prev, [prodId]: (prev[prodId] || 1) + 1 }));
+  }
 
-    }, []);
+  function decrement(prodId) {
+    setQuantity((prev) => ({
+      ...prev,
+      [prodId]: Math.max((prev[prodId] || 1) - 1, 1),
+    }));
+  }
 
-    return (
-        <div>
-            <div className="title">
-                <h1>Shop</h1>
-            </div>
-            <div className="productContainer">
-                {loading && <p>Loading.....</p>}
-                {error && <p>Error: {error}</p>}
-                {!loading && !error && products.map(product => {
-                    return(
-                        <div key={product.id}>
-                            <img src={product.image} alt={product.title} width="auto" height="100px"/>
-                            <h4>{product.title}</h4>
-                            <h4>{product.price}</h4>
-                            <button className="increment">+</button>
-                            <input type="text" value='1'></input>
-                            <button className="decrement">-</button>
-                        </div>
-                    )
-                })}
-            </div>
-        </div>
-    );
+  return (
+    <div>
+      <div className="title">
+        <h1>Shop</h1>
+      </div>
+      <div className="productContainer">
+        {loading && <p>Loading.....</p>}
+        {error && <p>Error: {error}</p>}
+        {!loading &&
+          !error &&
+          products.map((product) => {
+            return (
+              <div key={product.id}>
+                <img
+                  src={product.image}
+                  alt={product.title}
+                  width="auto"
+                  height="100px"
+                />
+                <h4>{product.title}</h4>
+                <h4>{product.price}</h4>
+                <button
+                  className="increment"
+                  onClick={() => increment(product.id)}
+                >
+                  +
+                </button>
+                <input
+                  type="text"
+                  value={quantity[product.id] ?? 1}
+                  onChange={(e) => handleChange(product.id, e.target.value)}
+                ></input>
+                <button
+                  className="decrement"
+                  onClick={() => decrement(product.id)}
+                >
+                  -
+                </button>
+                <button
+                  className="submit"
+                  onClick={() => addItems(product.id, quantity[product.id])}
+                >
+                  Add to Cart
+                </button>
+              </div>
+            );
+          })}
+      </div>
+    </div>
+  );
 };
 
 export default Shop;
