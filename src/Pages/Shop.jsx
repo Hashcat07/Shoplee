@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
+import styles from "../styles/Shop.module.css";
+import SuccessPopup from "../components/Popup";
 
 const Shop = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState();
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
   const { addItems } = useOutletContext();
   const [quantity, setQuantity] = useState({});
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -37,7 +42,10 @@ const Shop = () => {
   }
 
   function increment(prodId) {
-    setQuantity((prev) => ({ ...prev, [prodId]: (prev[prodId] || 1) + 1 }));
+    setQuantity((prev) => ({
+      ...prev,
+      [prodId]: (prev[prodId] || 1) + 1,
+    }));
   }
 
   function decrement(prodId) {
@@ -47,47 +55,62 @@ const Shop = () => {
     }));
   }
 
+  function handleAddToCart(product) {
+    addItems(product, quantity[product.id] ?? 1);
+    setSuccessMessage(`${product.title} added to cart`);
+  }
+
   return (
     <div>
-      <div className="title">
+      <SuccessPopup
+        message={successMessage}
+        onClose={() => setSuccessMessage("")}
+      />
+
+      <div className={styles.title}>
         <h1>Shop</h1>
       </div>
-      <div className="productContainer">
-        {loading && <p>Loading.....</p>}
-        {error && <p>Error: {error}</p>}
+
+      <div className={styles.productContainer}>
+        {loading && <p className={styles.loading}>Loading.....</p>}
+        {error && <p className={styles.error}>Error: {error}</p>}
+
         {!loading &&
           !error &&
           products.map((product) => {
             return (
               <div key={product.id}>
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  width="auto"
-                  height="100px"
-                />
+                <img src={product.image} alt={product.title} />
+
                 <h4>{product.title}</h4>
-                <h4>{product.price}</h4>
+                <h4>${product.price}</h4>
+
+                <div className={styles.quantityControls}>
+                  <button
+                    className={styles.decrement}
+                    onClick={() => decrement(product.id)}
+                  >
+                    -
+                  </button>
+
+                  <input
+                    type="number"
+                    min="1"
+                    value={quantity[product.id] ?? 1}
+                    onChange={(e) => handleChange(product.id, e.target.value)}
+                  />
+
+                  <button
+                    className={styles.increment}
+                    onClick={() => increment(product.id)}
+                  >
+                    +
+                  </button>
+                </div>
+
                 <button
-                  className="decrement"
-                  onClick={() => decrement(product.id)}
-                >
-                  -
-                </button>
-                <input
-                  type="text"
-                  value={quantity[product.id] ?? 1}
-                  onChange={(e) => handleChange(product.id, e.target.value)}
-                ></input>
-                <button
-                  className="decrement"
-                  onClick={() => increment(product.id)}
-                >
-                  +
-                </button>
-                <button
-                  className="submit"
-                  onClick={() => addItems(product, Number(quantity[product.id]??1))}
+                  className={styles.submit}
+                  onClick={() => handleAddToCart(product)}
                 >
                   Add to Cart
                 </button>

@@ -1,0 +1,123 @@
+.title {
+  text-align: center;
+  padding: 20px;
+  background-color: var(--color-yellow);
+  color: var(--color-text);
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+
+.productContainer {
+  background-color: var(--color-yellow);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 25px;
+  padding: 35px;
+}
+
+.error,.loading{
+    background-color: var(--color-yellow);
+}
+
+.productContainer > div {
+  background-color: var(--color-green);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.productContainer > div:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.13);
+}
+
+.productContainer img {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  background-color: var(--color-white);
+  border-radius: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.productContainer h4 {
+  margin: 5px 0;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.productContainer h4:nth-of-type(1) {
+  min-height: 45px;
+}
+
+.productContainer h4:nth-of-type(2) {
+  color: #c6530f;
+  font-size: 1.2rem;
+}
+
+.quantityControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.productContainer input {
+  width: 55px;
+  height: 25px;
+  text-align: center;
+  border: 1px solid var(--color-blue);
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.productContainer button {
+  border: none;
+  border-radius: 7px;
+  padding: 1px 14px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.productContainer button:hover {
+  transform: scale(1.05);
+}
+
+.productContainer .increment,
+.productContainer .decrement {
+  background-color: var(--color-blue);
+  color: var(--color-text);
+  font-weight: bold;
+}
+
+.productContainer .submit {
+  width: 100%;
+  background-color: var(--color-orange);
+  color: var(--color-white);
+  font-weight: bold;
+}
+
+.productContainer .submit:hover {
+  background-color: #df6015;
+}
+
+@media (max-width: 600px) {
+  .productContainer {
+    padding: 18px;
+    grid-template-columns: 1fr;
+  }
+}
