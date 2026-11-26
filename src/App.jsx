@@ -50,7 +50,7 @@ function decrement(productId) {
 
     return (
       <>
-        <Navbar/>
+        <Navbar cartItems={cartItems}/>
         <Outlet context={{cartItems,addItems,removeItems,increment,decrement}}/>
       </>
     )

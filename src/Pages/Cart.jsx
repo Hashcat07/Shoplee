@@ -1,4 +1,5 @@
 import { useOutletContext, Link } from "react-router";
+import styles from "../styles/Cart.module.css";
 
 const Cart = () => {
   const { cartItems, removeItems, increment, decrement } = useOutletContext();
@@ -15,61 +16,51 @@ const Cart = () => {
 
   return (
     <div>
-      <div className="cartHeader">
+      <div className={styles.cartHeader}>
         <h1>Cart</h1>
       </div>
 
-      <div className="cartContainer">
+      <div className={styles.cartContainer}>
         {cartItems.length === 0 ? (
-          <div>
+          <div className={styles.emptyCart}>
             <p>Your cart is empty!</p>
-            <Link to="/shop">Go to Shop to add Items</Link>
+            <Link className={styles.shopLink} to="/shop">
+              Go to Shop to add Items
+            </Link>
           </div>
         ) : (
           <>
             {cartItems.map((items) => {
               return (
-                <div className="item-card" key={items.id}>
-                  <div className="details">
-                    <img
-                      src={items.image}
-                      alt={items.title}
-                      width="auto"
-                      height="100px"
-                    />
+                <div className={styles.itemCard} key={items.id}>
+                  <div className={styles.details}>
+                    <img src={items.image} alt={items.title} />
 
-                    <div className="info">
+                    <div className={styles.info}>
                       <p>{items.title}</p>
-                      <p>{items.price} each</p>
+                      <p>${items.price} each</p>
                     </div>
                   </div>
 
-                  <div className="actions">
-                    <div>
-                      <button
-                        className="decrement"
-                        onClick={() => decrement(items.id)}
-                      >
-                        -
-                      </button>
+                  <div className={styles.actions}>
+                    <div className={styles.quantityControls}>
+                      <button onClick={() => decrement(items.id)}>-</button>
 
                       <input type="number" value={items.quantity} readOnly />
 
-                      <button
-                        className="increment"
-                        onClick={() => increment(items.id)}
-                      >
-                        +
-                      </button>
+                      <button onClick={() => increment(items.id)}>+</button>
                     </div>
 
-                    <div className="total">
+                    <div className={styles.total}>
                       <p>
                         Subtotal: ${(items.quantity * items.price).toFixed(2)}
                       </p>
                     </div>
 
-                    <button onClick={() => removeItems(items.id)}>
+                    <button
+                      className={styles.removeButton}
+                      onClick={() => removeItems(items.id)}
+                    >
                       Remove
                     </button>
                   </div>
@@ -77,9 +68,9 @@ const Cart = () => {
               );
             })}
 
-            <div className="cartTotal">
+            <div className={styles.cartTotal}>
               <h2>Total: ${handleTotal().toFixed(2)}</h2>
-              <button>Checkout</button>
+              <button className={styles.checkoutButton}>Checkout</button>
             </div>
           </>
         )}
