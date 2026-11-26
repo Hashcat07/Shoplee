@@ -1,0 +1,45 @@
+
+.errorContainer {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    background-color: var(--color-yellow);
+    color: var(--color-text);
+    gap: 15px;
+}
+
+.errorContainer h1 {
+    font-size: 6rem;
+    color: var(--color-orange);
+}
+
+.errorContainer h2 {
+    font-size: 2rem;
+}
+
+.errorContainer p {
+    font-size: 1.1rem;
+}
+
+.errorMessage {
+    color: #C6530F;
+    font-size: 0.95rem;
+}
+
+.homeButton {
+    text-decoration: none;
+    background-color: var(--color-orange);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.homeButton:hover {
+    background-color: #DF6015;
+}
