@@ -1,42 +1,98 @@
-import { describe, it, expect } from "vitest";
-import { vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, Routes, Route, Outlet } from "react-router";
 import Shop from "../src/Pages/Shop";
 
-describe('Store tests',()=>{
-    it('check store render',()=>{
-        render(<Shop/>)
-        expect(screen.getByText(/shop/i)).toBeInTheDocument()
-    })
-    it('check loading text',()=>{
-        vi.spyOn(window,'fetch').mockReturnValue(new Promise(()=>{}))
-        render(<Shop/>)
+describe("Store tests", () => {
+  const addItems = vi.fn();
 
-        expect(screen.getByText(/loading/i)).toBeInTheDocument()
-    })
-    it('check error',async ()=>{
-         vi.spyOn(window,'fetch').mockRejectedValue(new Error("Test error"))
-         render(<Shop/>)
-         expect(await screen.findByText(/test error/i)).toBeInTheDocument()
-         expect(window.fetch).toHaveBeenCalledTimes(1);
-    })
-    it('check store porduct',async ()=>{
+  function renderShop() {
+    return render(
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Outlet context={{ addItems }} />}>
+            <Route path="/" element={<Shop />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
 
-        const product = [{
-            id: 0,
-            title: "string",
-            price: 0.1,
-            description: "string",
-            category: "string",
-            image: "http://example.com"
-        }];
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    addItems.mockClear();
+  });
 
-         vi.spyOn(window, 'fetch').mockResolvedValue({
-            ok: true,
-            json: () => Promise.resolve(product)
-        });
-        render(<Shop/>)
-        expect(await screen.findByText('0.1')).toBeInTheDocument();
-        expect(window.fetch).toHaveBeenCalledTimes(1);
-    })
-})
+  it("check store render", () => {
+    renderShop();
+
+    expect(screen.getByText(/shop/i)).toBeInTheDocument();
+  });
+
+  it("check loading text", () => {
+    vi.spyOn(window, "fetch").mockReturnValue(new Promise(() => {}));
+
+    renderShop();
+
+    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+  });
+
+  it("check error", async () => {
+    vi.spyOn(window, "fetch").mockRejectedValue(new Error("Test error"));
+
+    renderShop();
+
+    expect(await screen.findByText(/test error/i)).toBeInTheDocument();
+    expect(window.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("check store product", async () => {
+    const product = [
+      {
+        id: 1,
+        title: "Test Product",
+        price: 0.1,
+        description: "string",
+        category: "string",
+        image: "http://example.com/image.jpg",
+      },
+    ];
+
+    vi.spyOn(window, "fetch").mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(product),
+    });
+
+    renderShop();
+
+    expect(await screen.findByText("Test Product")).toBeInTheDocument();
+    expect(screen.getByText("$0.1")).toBeInTheDocument();
+  });
+
+  it("check add to cart using outlet context", async () => {
+    const product = [
+      {
+        id: 1,
+        title: "Test Product",
+        price: 10,
+        description: "string",
+        category: "string",
+        image: "http://example.com/image.jpg",
+      },
+    ];
+
+    vi.spyOn(window, "fetch").mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(product),
+    });
+
+    renderShop();
+
+    await screen.findByText("Test Product");
+
+    fireEvent.click(screen.getByText("Add to Cart"));
+
+    expect(addItems).toHaveBeenCalledTimes(1);
+    expect(addItems).toHaveBeenCalledWith(product[0], 1);
+  });
+});
