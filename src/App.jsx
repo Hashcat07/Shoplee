@@ -4,7 +4,7 @@ import { useState } from "react"
 
 const App=()=>{
 
-  const [cartItems,setCartItems]=useState([{}])
+  const [cartItems,setCartItems]=useState([])
   
   function addItems(product,quantity){
     const exisitng=cartItems.find(prod=>prod.id===product.id)
@@ -16,13 +16,19 @@ const App=()=>{
       })
       setCartItems(newItems)
     }
+    else
     setCartItems([...cartItems,{...product,quantity}])
+  }
+
+  function removeItems(productId){
+    const newItems=cartItems.filter(prod=>prod.id!==productId)
+    setCartItems(newItems)
   }
 
     return (
       <>
         <Navbar/>
-        <Outlet/>
+        <Outlet context={{addItems,removeItems}}/>
       </>
     )
 }
