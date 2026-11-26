@@ -4,10 +4,10 @@ const Navbar=()=>{
     return (
         <nav>
         <div>
-            <h3>Shoplee</h3>
+            <h1>Shoplee</h1>
         </div>
         <div>
-            <ul>
+            <ul className="nav-list">
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/shop">Shop</Link></li>
                 <li><Link to="/cart">Cartz</Link></li>
