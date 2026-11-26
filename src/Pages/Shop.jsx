@@ -69,10 +69,10 @@ const Shop = () => {
                 <h4>{product.title}</h4>
                 <h4>{product.price}</h4>
                 <button
-                  className="increment"
-                  onClick={() => increment(product.id)}
+                  className="decrement"
+                  onClick={() => decrement(product.id)}
                 >
-                  +
+                  -
                 </button>
                 <input
                   type="text"
@@ -81,13 +81,13 @@ const Shop = () => {
                 ></input>
                 <button
                   className="decrement"
-                  onClick={() => decrement(product.id)}
+                  onClick={() => increment(product.id)}
                 >
-                  -
+                  +
                 </button>
                 <button
                   className="submit"
-                  onClick={() => addItems(product.id, quantity[product.id])}
+                  onClick={() => addItems(product, Number(quantity[product.id]??1))}
                 >
                   Add to Cart
                 </button>
